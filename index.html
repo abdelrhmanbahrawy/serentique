@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Serenique — Fine Jewelry</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --gold:#c89b2a;
+      --gold-strong:#b8860b;
+      --text:#111;
+      --muted:#666;
+      --max-width:1200px;
+      --ui-duration:220ms;
+      --heart-size:18px;
+    }
+    *{box-sizing:border-box}
+    html{height:100%;overflow-x:hidden; background:#000;} /* bottom overscroll is black */
+    body{
+      margin:0;
+      min-height:100%;
+      background:var(--bg); /* page stays white */
+      color:var(--text);
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.4;
+      padding-left:72px; /* left rail */
+      overscroll-behavior-y:contain;
+    }
+
+    /* Left rail */
+    .left-rail{
+      position:fixed;left:12px;top:50%;transform:translateY(-50%);
+      display:flex;flex-direction:column;gap:14px;align-items:center;z-index:160;
+    }
+    .rail-btn{
+      width:52px;height:52px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+      background:transparent;border:0;cursor:pointer;
+      transition:transform var(--ui-duration),color var(--ui-duration),filter var(--ui-duration);
+    }
+    .rail-btn i{font-size:18px;color:var(--gold-strong)}
+    .rail-btn:hover{transform:translateY(-6px);filter:drop-shadow(0 6px 16px rgba(184,141,26,0.2))}
+    .rail-label{font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
+
+    /* header */
+    header{position:sticky;top:0;background:rgba(255,255,255,0.96);backdrop-filter:blur(4px);z-index:140;border-bottom:1px solid rgba(0,0,0,0.04)}
+    .topbar{max-width:var(--max-width);margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+    .brand{font-family:'Playfair Display',serif;font-size:34px;color:var(--gold-strong);margin:0;text-align:center}
+    .top-right{display:flex;gap:10px;align-items:center}
+    .icon-circle{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:0;background:transparent;transition:transform .18s,filter .18s}
+    .icon-circle i{font-size:18px;color:var(--gold-strong)}
+    .icon-circle:hover{transform:translateY(-3px);filter:drop-shadow(0 6px 16px rgba(184,141,26,0.2))}
+    .count-badge{background:var(--gold-strong);color:white;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:600;position:relative;top:-10px;left:-10px}
+
+    /* main layout */
+    main{max-width:var(--max-width);margin:22px auto;padding:0 20px 160px}
+    .hero{display:flex;gap:22px;align-items:flex-start;margin-bottom:20px}
+
+    /* filters panel left -> NOT sticky: moves with page */
+    .categories{min-width:260px;padding:12px;border-radius:12px;background:transparent;border:0;box-shadow:none;position:static;top:auto}
+    .section-title{font-weight:600;color:var(--muted);font-size:13px;margin-bottom:6px}
+    .material-btn{background:transparent;border:0;color:var(--gold-strong);font-weight:700;cursor:pointer;padding:6px;border-radius:8px;transition:color .18s,transform .18s}
+    .material-btn:hover{color:var(--gold);transform:translateY(-2px)}
+    .karat-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .karat-pill{background:transparent;border:1px solid rgba(184,141,26,0.12);padding:6px 10px;border-radius:999px;color:var(--gold-strong);cursor:pointer;transition:all .16s}
+    .karat-pill.active{background:linear-gradient(90deg,var(--gold-strong),var(--gold));color:white;transform:translateY(-3px)}
+
+    .cat-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+    .cat-btn{background:transparent;border:0;color:var(--gold-strong);text-align:left;padding:8px 0;cursor:pointer;font-size:15px}
+
+    /* content */
+    .content{flex:1;display:flex;flex-direction:column;gap:18px}
+    .controls{display:flex;align-items:center;justify-content:space-between}
+    .controls-left{display:flex;gap:12px;align-items:center}
+    .search{padding:8px 12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);width:320px}
+    .sort-control{display:flex;align-items:center;gap:8px;border-radius:10px;padding:8px 12px;border:0;cursor:pointer;background:transparent}
+
+    /* frameless product grid */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .product{padding:0;cursor:pointer;min-height:220px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+    .product img{width:100%;height:180px;object-fit:cover;border-radius:8px;transition:transform .22s,filter .22s}
+    .product:hover img{transform:translateY(-6px);filter:drop-shadow(0 12px 30px rgba(184,141,26,0.18))}
+    .p-name{font-weight:700}
+    .p-meta{font-size:13px;color:var(--muted)}
+
+    /* heart unified */
+    .fav-btn{background:transparent;border:0;cursor:pointer;color:var(--muted);font-size:var(--heart-size);padding:6px;border-radius:6px;display:flex;align-items:center}
+    .fav-btn.active{color:var(--gold-strong)}
+    .fav-btn i{transition:transform .18s}
+    .fav-btn.active i{transform:scale(1.06)}
+
+    /* modal (product) - fancy */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:220;padding:18px}
+    .overlay.open{display:flex}
+    .modal{background:white;border-radius:14px;max-width:980px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px;max-height:86vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,0.25);border:1px solid rgba(184,141,26,0.06)}
+    .modal .images .main{height:420px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#faf9f7}
+    .modal img{max-width:100%;max-height:100%;object-fit:contain}
+    .modal .thumbs{display:flex;gap:8px;margin-top:10px}
+    .modal .thumbs img{width:64px;height:48px;object-fit:cover;border-radius:6px;cursor:pointer;border:1px solid rgba(0,0,0,0.04)}
+    .modal h3{margin:0;font-family:Playfair Display,serif;font-size:22px;color:var(--gold-strong)}
+    .modal .price{font-size:20px;color:var(--gold-strong);font-weight:700;margin-top:10px}
+    .modal .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+    /* recommended scroller */
+    .rec-track{overflow:hidden}
+    .rec-list{display:flex;gap:12px;transition:transform .28s}
+    .rec-card{min-width:160px;border-radius:10px;padding:10px;background:white}
+    .rec-card img{width:100%;height:100px;object-fit:cover;border-radius:8px}
+
+    /* cart bar: full-width black bar fixed to bottom when opened */
+    #cart-bar{
+      display:none;
+      position:fixed;
+      left:0;right:0;bottom:0;
+      background:#000;color:#fff;
+      z-index:300;
+      border-top:4px solid var(--gold-strong);
+      padding:18px 24px;
+      box-sizing:border-box;
+    }
+    #cart-bar .bar-inner{max-width:var(--max-width);margin:0 auto;display:flex;gap:20px;align-items:flex-start;justify-content:space-between}
+    #cart-items-mini{max-height:220px;overflow:auto;flex:1}
+    .cart-mini-line{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .cart-mini-line img{width:60px;height:60px;object-fit:cover;border-radius:8px}
+    .cart-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+
+    /* footer (LAST element; full-width; nothing white below it) */
+    footer{
+      width:100vw;margin-left:calc(50% - 50vw);
+      background:#000;color:#fff;
+      padding:28px 20px;box-sizing:border-box;margin-top:36px;
+      border-top:4px solid var(--gold-strong);
+    }
+    .footer-stack{max-width:var(--max-width);margin:0 auto;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+    .footer-stack .brand{font-family:Playfair Display,serif;font-size:18px;color:var(--gold-strong)}
+    .footer-stack .contact{color:#ddd}
+    .socials{display:flex;gap:12px;align-items:center;margin-top:8px}
+    .socials a{color:var(--gold-strong);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px}
+    .socials a:hover{background:rgba(184,141,26,0.06)}
+
+    /* home fixed */
+    #home-fixed{
+      display:none;
+      position:fixed;top:20px;left:20px;z-index:230;
+      width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+      background:transparent;border:0;
+      cursor:pointer;color:var(--gold-strong);font-size:18px;transition:transform .18s,filter .18s;
+    }
+    #home-fixed:hover{transform:translateY(-3px);filter:drop-shadow(0 6px 16px rgba(184,141,26,0.2))}
+
+    /* helpers */
+    .btn{padding:8px 12px;border-radius:10px;border:1px solid rgba(0,0,0,0.08);background:transparent;color:inherit;cursor:pointer}
+    .btn.primary{background:var(--gold-strong);color:white;border:none}
+
+    @media (max-width:920px){
+      body{padding-left:8px}
+      .left-rail{display:none}
+      .hero{flex-direction:column}
+      .modal{grid-template-columns:1fr}
+      .search{width:100%}
+      #cart-bar{padding:12px}
+      .categories{order:-1}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left rail -->
+  <div class="left-rail" aria-hidden="false">
+    <button class="rail-btn" id="rail-sort" title="Sort / Filter"><i class="fa-solid fa-sliders"></i></button>
+    <div class="rail-label">Sort</div>
+
+    <button class="rail-btn" id="rail-favs" title="Favorites"><i class="fa-regular fa-heart"></i></button>
+    <div class="rail-label">Favs</div>
+
+    <button class="rail-btn" id="rail-cart" title="Cart"><i class="fa-solid fa-bag-shopping"></i></button>
+    <div class="rail-label">Cart</div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="topbar">
+      <div style="width:150px"></div>
+      <div class="brand">Serenique</div>
+      <div class="top-right">
+        <!-- removed top-right sort icon as requested -->
+        <button id="header-fav" class="icon-circle" title="Favorites"><i id="header-fav-i" class="fa-regular fa-heart"></i></button>
+        <button id="header-cart" class="icon-circle" title="Cart"><i class="fa-solid fa-bag-shopping"></i><span class="count-badge" id="cart-count">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Home (fixed) icon -->
+  <button id="home-fixed" title="Home"><i class="fa-solid fa-house"></i></button>
+
+  <main>
+    <div class="hero" style="align-items:flex-start;">
+      <!-- left filters (NOT sticky - move with scroll) -->
+      <aside class="categories" aria-label="Filters">
+        <div class="section-title">Materials</div>
+
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+          <button class="material-btn" id="gold-btn">Gold</button>
+          <button class="material-btn" id="silver-btn">Silver</button>
+        </div>
+
+        <div class="section-title">Karats</div>
+        <div class="karat-list" id="karat-list">
+          <button class="karat-pill" data-karat="14K">14K</button>
+          <button class="karat-pill" data-karat="18K">18K</button>
+          <button class="karat-pill" data-karat="21K">21K</button>
+          <button class="karat-pill" data-karat="22K">22K</button>
+          <button class="karat-pill" data-karat="24K">24K</button>
+          <button class="karat-pill" data-karat="925">925</button>
+          <button class="karat-pill" data-karat="999">999</button>
+        </div>
+
+        <div class="section-title" style="margin-top:12px">Categories</div>
+        <div class="cat-list">
+          <button class="cat-btn" data-cat="Rings">Rings</button>
+          <button class="cat-btn" data-cat="Charms">Charms</button>
+          <button class="cat-btn" data-cat="Bracelets">Bracelets</button>
+          <button class="cat-btn" data-cat="Necklaces">Necklaces</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <button class="btn" id="clear-filters">Clear Filters</button>
+        </div>
+      </aside>
+
+      <!-- right content -->
+      <section class="content" style="min-width:0">
+        <div class="controls">
+          <div class="controls-left">
+            <input id="search" class="search" placeholder="Search items (works when viewing products)..." />
+            <div class="sort-control" id="open-sort" title="Open sort/filter"><i class="fa-solid fa-sliders" style="color:var(--gold-strong)"></i> <span id="sort-label" style="color:var(--muted);font-size:13px">Sort: Name</span></div>
+          </div>
+          <div>
+            <span style="color:var(--muted);margin-right:8px">Showing:</span>
+            <span id="active-filters" style="color:var(--muted);font-size:13px">Categories (click one)</span>
+          </div>
+        </div>
+
+        <!-- dynamic area -->
+        <div id="dynamic-area" style="min-width:0">
+          <!-- category landing -->
+          <div id="category-landing" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:6px">
+            <article class="product" data-cat="Rings" data-action="open-cat">
+              <img src="https://picsum.photos/seed/ring1/900/600" alt="Rings - seed:ring1">
+              <div style="font-weight:700">Rings</div>
+              <div style="color:var(--muted);font-size:13px">Explore rings collection</div>
+            </article>
+
+            <article class="product" data-cat="Charms" data-action="open-cat">
+              <img src="https://picsum.photos/seed/charm1/900/600" alt="Charms - seed:charm1">
+              <div style="font-weight:700">Charms</div>
+              <div style="color:var(--muted);font-size:13px">Charms & pendants</div>
+            </article>
+
+            <article class="product" data-cat="Bracelets" data-action="open-cat">
+              <img src="https://picsum.photos/seed/bracelet1/900/600" alt="Bracelets - seed:bracelet1">
+              <div style="font-weight:700">Bracelets</div>
+              <div style="color:var(--muted);font-size:13px">Bracelets & cuffs</div>
+            </article>
+
+            <article class="product" data-cat="Necklaces" data-action="open-cat">
+              <img src="https://picsum.photos/seed/neck1/900/600" alt="Necklaces - seed:neck1">
+              <div style="font-weight:700">Necklaces</div>
+              <div style="color:var(--muted);font-size:13px">Necklaces & chains</div>
+            </article>
+          </div>
+
+          <!-- product listing (hidden initially) -->
+          <div id="product-listing" style="display:none;margin-top:6px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <div style="font-weight:700" id="listing-title">Products</div>
+              <div style="color:var(--muted);font-size:13px" id="products-count">0 products</div>
+            </div>
+            <div class="grid" id="product-grid"></div>
+          </div>
+        </div>
+
+        <!-- recommended area (hidden unless listing) -->
+        <div class="recommended" id="listing-recommended" style="display:none;margin-top:16px">
+          <div class="rec-header" style="padding:0 6px">
+            <div style="font-weight:700">Recommended</div>
+          </div>
+          <div class="rec-track" style="width:100%;margin-top:8px">
+            <div class="rec-list" id="rec-list"></div>
+          </div>
+        </div>
+
+        <!-- footer -->
+        <footer>
+          <div class="footer-stack">
+            <div class="brand">Serenique — Crafted with care</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+              <div class="contact"><i class="fa-regular fa-envelope"></i>&nbsp; <a href="mailto:abdelrhmanalbahrawy07@gmail.com" style="color:#ddd;text-decoration:none">abdelrhmanalbahrawy07@gmail.com</a></div>
+              <div class="contact"><i class="fa-solid fa-phone"></i>&nbsp; +20 100 555 1234</div>
+              <div class="contact"><i class="fa-solid fa-location-dot"></i>&nbsp; 28 Nile Ave, Cairo, Egypt</div>
+              <div class="socials" style="margin-top:6px">
+                <a href="https://wa.me/" id="wa-link" title="WhatsApp" target="_blank" rel="noreferrer"><i class="fa-brands fa-whatsapp"></i>&nbsp; WhatsApp</a>
+                <a href="https://instagram.com/" id="ig-link" title="Instagram" target="_blank" rel="noreferrer"><i class="fa-brands fa-instagram"></i>&nbsp; Instagram</a>
+                <a href="https://facebook.com/" id="fb-link" title="Facebook" target="_blank" rel="noreferrer"><i class="fa-brands fa-facebook"></i>&nbsp; Facebook</a>
+              </div>
+            </div>
+            <div style="margin-top:12px;color:var(--muted);font-size:13px">© 2025 Serenique. All rights reserved.</div>
+          </div>
+        </footer>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- centered sort modal (fancy) opened from left-rail -->
+  <div id="sort-panel-modal" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;z-index:300;background:rgba(0,0,0,0.5)">
+    <div style="background:white;padding:18px;border-radius:12px;max-width:520px;width:92%;box-shadow:0 30px 80px rgba(0,0,0,0.2);border:1px solid rgba(184,141,26,0.06)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:18px">Sort & Filter</strong>
+        <button class="btn" id="close-sort-modal">Close</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <label style="font-size:13px;color:var(--muted)">Sort</label>
+        <select id="sort-select" style="width:100%;padding:10px;border-radius:8px;margin-top:6px">
+          <option value="name">Name</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+        </select>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <div style="flex:1">
+          <label style="font-size:13px;color:var(--muted)">Metal</label>
+          <select id="metal-select" style="width:100%;padding:10px;border-radius:8px;margin-top:6px">
+            <option value="">All</option>
+            <option value="Gold">Gold</option>
+            <option value="Silver">Silver</option>
+          </select>
+        </div>
+        <div style="flex:1">
+          <label style="font-size:13px;color:var(--muted)">Karat</label>
+          <select id="karat-select" style="width:100%;padding:10px;border-radius:8px;margin-top:6px">
+            <option value="">All</option>
+            <option value="14K">14K</option>
+            <option value="18K">18K</option>
+            <option value="21K">21K</option>
+            <option value="22K">22K</option>
+            <option value="24K">24K</option>
+            <option value="925">925</option>
+            <option value="999">999</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label style="font-size:13px;color:var(--muted)">Category</label>
+        <select id="category-select" style="width:100%;padding:10px;border-radius:8px;margin-top:6px">
+          <option value="">All</option>
+          <option value="Rings">Rings</option>
+          <option value="Charms">Charms</option>
+          <option value="Bracelets">Bracelets</option>
+          <option value="Necklaces">Necklaces</option>
+        </select>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button class="btn" id="apply-sort">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- product modal -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="images">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="modal-prev" title="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="btn" id="modal-next" title="Next"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="modal-home" title="Home"><i class="fa-solid fa-house" style="color:var(--gold-strong)"></i></button>
+          </div>
+        </div>
+
+        <div class="main" id="modal-main-img" style="display:flex;align-items:center;justify-content:center">
+          <img src="" alt="" style="max-height:420px;max-width:100%;object-fit:contain">
+        </div>
+        <div class="thumbs" id="modal-thumbs"></div>
+      </div>
+
+      <div class="info">
+        <h3 id="modal-title">Product</h3>
+        <div class="desc" id="modal-desc" style="color:var(--muted);margin-top:8px"></div>
+        <div class="price" id="modal-price"></div>
+        <div style="margin-top:10px"><strong>Material:</strong> <span id="modal-material"></span></div>
+        <div style="margin-top:6px"><strong>Category:</strong> <span id="modal-category"></span></div>
+
+        <div class="actions">
+          <button class="btn primary" id="modal-add-cart">Add to cart</button>
+          <button class="btn" id="modal-close">Close</button>
+          <button class="btn" id="modal-fav"><i class="fa-regular fa-heart"></i> Favorite</button>
+        </div>
+
+        <div style="margin-top:14px">
+          <strong>Recommended</strong>
+          <div class="rec-track" style="margin-top:8px">
+            <div class="rec-list" id="modal-rec-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- cart bar (full width black bar fixed to bottom) -->
+  <div id="cart-bar" aria-hidden="true">
+    <div class="bar-inner">
+      <div id="cart-items-mini"></div>
+      <div class="cart-actions">
+        <div style="font-weight:700">Subtotal: <span id="cart-subtotal">0</span> EGP</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" id="close-cart-bar">Close</button>
+          <button class="btn primary" id="checkout-bar">Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**************************************************************************
+ * IMAGE_POOL (10 placeholder images via picsum) - each commented with what it is
+ *
+ * using picsum placeholder URLs (fast). Replace with real URLs if needed.
+ **************************************************************************/
+const IMAGE_POOL = [
+  // 1 - ring close-up (seed: ring1)
+  'https://picsum.photos/seed/ring1/900/600',
+  // 2 - ring with gems (seed: ring2)
+  'https://picsum.photos/seed/ring2/900/600',
+  // 3 - necklace pendant (seed: neck1)
+  'https://picsum.photos/seed/neck1/900/600',
+  // 4 - bracelet cuff (seed: brac1)
+  'https://picsum.photos/seed/brac1/900/600',
+  // 5 - chain links (seed: chain1)
+  'https://picsum.photos/seed/chain1/900/600',
+  // 6 - flatlay minimal jewelry (seed: flat1)
+  'https://picsum.photos/seed/flat1/900/600',
+  // 7 - mixed metals styling (seed: mix1)
+  'https://picsum.photos/seed/mix1/900/600',
+  // 8 - elegant ring composition (seed: ring3)
+  'https://picsum.photos/seed/ring3/900/600',
+  // 9 - necklace gem close-up (seed: neck2)
+  'https://picsum.photos/seed/neck2/900/600',
+  // 10 - textured gold composition (seed: gold1)
+  'https://picsum.photos/seed/gold1/900/600'
+];
+
+/* Data generation */
+const CATEGORIES = ['Rings','Charms','Bracelets','Necklaces'];
+const GOLD_KARATS = ['14K','18K','21K','22K','24K'];
+const SILVER_KARATS = ['925','999'];
+const ADJ = ['Classic','Elegant','Radiant','Luminous','Vintage','Petite','Majestic','Delicate','Ornate','Timeless','Sleek','Heirloom','Aurora','Celestial','Eternal'];
+const NOUN = ['Band','Charm','Pendant','Link','Locket','Halo','Cluster','Cuff','Chain','Ring','Bracelet','Trinity','Solitaire','Orb','Coronet'];
+function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+/* 120 products */
+const PRODUCTS = [];
+for(let i=1;i<=120;i++){
+  const metal = (Math.random() < 0.55) ? 'Gold' : 'Silver';
+  const category = CATEGORIES[rnd(0,CATEGORIES.length-1)];
+  const karat = metal === 'Gold' ? GOLD_KARATS[rnd(0,GOLD_KARATS.length-1)] : SILVER_KARATS[rnd(0,SILVER_KARATS.length-1)];
+  const price = metal === 'Gold' ? rnd(1500,18000) : rnd(200,5000);
+  const adj = ADJ[rnd(0,ADJ.length-1)];
+  const noun = NOUN[rnd(0,NOUN.length-1)];
+  const name = `${adj} ${category} ${i} ${noun}`;
+  const img = IMAGE_POOL[(i-1) % IMAGE_POOL.length] + '?random=' + i; // ensure some variation
+  const id = `${metal[0]}-${category[0]}-${String(i).padStart(3,'0')}`;
+  PRODUCTS.push({id,name,price,metal,karat,category,img,desc:`${name} — crafted from ${karat} ${metal}.`});
+}
+const RECOMMENDED = PRODUCTS.slice(0,8);
+
+/* STATE */
+let state = {
+  currentCategory:'',
+  filter:{metal:'', karat:'', search:''},
+  sort:'name',
+  favorites:new Set(),
+  cart:{}, // id -> qty
+  listingProducts:[],
+  modalIndex:-1
+};
+
+/* DOM refs */
+const categoryLanding = document.getElementById('category-landing');
+const productListingWrap = document.getElementById('product-listing');
+const productGrid = document.getElementById('product-grid');
+const listingTitle = document.getElementById('listing-title');
+const productsCountEl = document.getElementById('products-count');
+const activeFiltersEl = document.getElementById('active-filters');
+const recList = document.getElementById('rec-list');
+
+const sortModal = document.getElementById('sort-panel-modal');
+const sortSelect = document.getElementById('sort-select');
+const metalSelect = document.getElementById('metal-select');
+const categorySelect = document.getElementById('category-select');
+const karatSelect = document.getElementById('karat-select');
+
+const overlay = document.getElementById('overlay');
+const modalMainImg = document.getElementById('modal-main-img').querySelector('img');
+const modalThumbs = document.getElementById('modal-thumbs');
+const modalTitle = document.getElementById('modal-title');
+const modalDesc = document.getElementById('modal-desc');
+const modalPrice = document.getElementById('modal-price');
+const modalMaterial = document.getElementById('modal-material');
+const modalCategory = document.getElementById('modal-category');
+const modalRecList = document.getElementById('modal-rec-list');
+
+const headerFavIcon = document.getElementById('header-fav-i');
+const cartCountEl = document.getElementById('cart-count');
+const homeFixed = document.getElementById('home-fixed');
+
+const cartBar = document.getElementById('cart-bar');
+const cartItemsMini = document.getElementById('cart-items-mini');
+const cartSubtotal = document.getElementById('cart-subtotal');
+
+/* UTIL */
+function formatPrice(n){ return Number(n).toLocaleString('en-EG', {maximumFractionDigits:0}) }
+
+/* Filters & sorting */
+function updateActiveFiltersLabel(){
+  const parts = [];
+  if(state.currentCategory) parts.push(state.currentCategory);
+  if(state.filter.metal) parts.push(state.filter.metal);
+  if(state.filter.karat) parts.push(state.filter.karat);
+  activeFiltersEl.textContent = parts.length ? parts.join(' • ') : 'Categories (click one)';
+}
+function applyFilters(list){
+  let out = list.slice();
+  if(state.filter.search){
+    const q = state.filter.search.toLowerCase();
+    out = out.filter(p=>p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+  }
+  if(state.filter.metal) out = out.filter(p=>p.metal===state.filter.metal);
+  if(state.filter.karat) out = out.filter(p=>p.karat && p.karat.toString().includes(state.filter.karat.toString()));
+  return out;
+}
+function applySort(list){
+  if(state.sort==='price-asc') return list.sort((a,b)=>a.price-b.price);
+  if(state.sort==='price-desc') return list.sort((a,b)=>b.price-a.price);
+  return list.sort((a,b)=>a.name.localeCompare(b.name));
+}
+
+/* Build & render listing */
+function buildListingForCategory(cat){
+  state.currentCategory = cat;
+  let list = PRODUCTS.filter(p=>p.category===cat);
+  list = applyFilters(list);
+  list = applySort(list);
+  state.listingProducts = list;
+  renderListing();
+}
+
+function renderListing(){
+  categoryLanding.style.display = 'none';
+  productListingWrap.style.display = 'block';
+  document.getElementById('listing-title').textContent = state.currentCategory + ' — ' + (state.filter.metal || 'All metals');
+  productsCountEl.textContent = state.listingProducts.length + ' products';
+  updateActiveFiltersLabel();
+
+  productGrid.innerHTML = '';
+  for(let i=0;i<state.listingProducts.length;i++){
+    const p = state.listingProducts[i];
+    const card = document.createElement('article');
+    card.className = 'product';
+    card.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <div class="p-name">${p.name}</div>
+      <div class="p-meta">${p.metal} • ${p.karat}</div>
+      <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;width:100%">
+        <div style="font-weight:700;color:var(--gold-strong)">${formatPrice(p.price)} EGP</div>
+        <button class="fav-btn ${state.favorites.has(p.id)?'active':''}" data-id="${p.id}" title="Favorite"><i class="${state.favorites.has(p.id)?'fa-solid':'fa-regular'} fa-heart"></i></button>
+      </div>
+    `;
+    card.addEventListener('click',(e)=>{ if(e.target.closest('.fav-btn')) return; openModalByIndex(i); });
+    const favBtn = card.querySelector('.fav-btn');
+    favBtn.addEventListener('click',(ev)=>{ ev.stopPropagation(); toggleFavorite(p.id); renderListing(); renderRecommended(); updateHeaderFav(); });
+    productGrid.appendChild(card);
+  }
+  renderRecommended();
+  showHomeFixed(true);
+}
+
+/* Recommended on listing */
+function renderRecommended(){
+  recList.innerHTML = '';
+  const recs = RECOMMENDED.slice(0,8);
+  for(const p of recs){
+    const el = document.createElement('div');
+    el.className = 'rec-card';
+    el.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <div style="margin-top:8px;font-weight:600;font-size:13px">${p.name}</div>
+      <div style="color:var(--muted);font-size:12px">${p.metal} • ${p.karat}</div>
+    `;
+    el.addEventListener('click', ()=>{ buildListingForCategory(p.category); const idx = state.listingProducts.findIndex(x=>x.id===p.id); if(idx>=0) openModalByIndex(idx); });
+    recList.appendChild(el);
+  }
+}
+
+/* Modal navigation */
+function openModalByIndex(index){
+  if(!state.listingProducts || state.listingProducts.length===0) return;
+  if(index<0) index=0;
+  if(index>=state.listingProducts.length) index=state.listingProducts.length-1;
+  state.modalIndex = index;
+  const p = state.listingProducts[index];
+  showModalForProduct(p);
+}
+
+function showModalForProduct(p){
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden','false');
+  modalMainImg.src = p.img;
+  modalTitle.textContent = p.name;
+  modalDesc.textContent = p.desc;
+  modalPrice.textContent = formatPrice(p.price) + ' EGP';
+  modalMaterial.textContent = p.metal + ' • ' + p.karat;
+  modalCategory.textContent = p.category;
+
+  modalThumbs.innerHTML = '';
+  for(let i=0;i<3;i++){
+    const tImg = document.createElement('img');
+    tImg.src = p.img; tImg.alt = p.name;
+    tImg.addEventListener('click', ()=> modalMainImg.src = p.img);
+    modalThumbs.appendChild(tImg);
+  }
+
+  const modalFavBtn = document.getElementById('modal-fav');
+  modalFavBtn.innerHTML = state.favorites.has(p.id) ? '<i class="fa-solid fa-heart"></i> Favorited' : '<i class="fa-regular fa-heart"></i> Favorite';
+  modalFavBtn.classList.toggle('active', state.favorites.has(p.id));
+  modalFavBtn.onclick = ()=>{
+    toggleFavorite(p.id);
+    modalFavBtn.innerHTML = state.favorites.has(p.id) ? '<i class="fa-solid fa-heart"></i> Favorited' : '<i class="fa-regular fa-heart"></i> Favorite';
+    modalFavBtn.classList.toggle('active', state.favorites.has(p.id));
+    renderListing(); renderRecommended(); updateHeaderFav();
+  };
+
+  document.getElementById('modal-add-cart').onclick = ()=>{ addToCart(p.id,1); };
+  document.getElementById('modal-prev').onclick = ()=> openModalByIndex(state.modalIndex - 1);
+  document.getElementById('modal-next').onclick = ()=> openModalByIndex(state.modalIndex + 1);
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('modal-home').onclick = goHome;
+
+  renderModalRecommended(p.id);
+  showHomeFixed(true);
+}
+
+function closeModal(){ overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); state.modalIndex=-1; }
+
+/* Modal recommended */
+function renderModalRecommended(productId){
+  modalRecList.innerHTML = '';
+  const recs = RECOMMENDED.filter(r=>r.id!==productId).slice(0,6);
+  for(const p of recs){
+    const el = document.createElement('div');
+    el.className = 'rec-card';
+    el.style.minWidth='140px';
+    el.innerHTML = `<img src="${p.img}" alt="${p.name}"><div style="margin-top:6px;font-size:13px;font-weight:600">${p.name}</div><div style="color:var(--muted);font-size:12px">${formatPrice(p.price)} EGP</div>`;
+    el.addEventListener('click', ()=>{ buildListingForCategory(p.category); const idx = state.listingProducts.findIndex(x=>x.id===p.id); if(idx>=0) openModalByIndex(idx); });
+    modalRecList.appendChild(el);
+  }
+}
+
+/* Favorites & cart */
+function toggleFavorite(id){
+  if(state.favorites.has(id)) state.favorites.delete(id); else state.favorites.add(id);
+  updateHeaderFav();
+}
+function updateHeaderFav(){
+  if(state.favorites.size>0){ headerFavIcon.className='fa-solid fa-heart'; headerFavIcon.style.color='var(--gold-strong)'; }
+  else { headerFavIcon.className='fa-regular fa-heart'; headerFavIcon.style.color=''; }
+}
+
+function addToCart(id, qty){
+  if(!state.cart[id]) state.cart[id]=0;
+  state.cart[id]+=qty;
+  if(state.cart[id]<=0) delete state.cart[id];
+  renderCart();
+  openCartBar();
+}
+
+function removeFromCart(id){
+  delete state.cart[id];
+  renderCart();
+}
+
+function renderCart(){
+  cartItemsMini.innerHTML = '';
+  const ids = Object.keys(state.cart);
+  if(ids.length===0){ cartItemsMini.innerHTML = '<div style="color:#ddd;padding:12px">Cart is empty</div>'; }
+  else {
+    for(const id of ids){
+      const qty = state.cart[id];
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p) continue;
+      const line = document.createElement('div');
+      line.className='cart-mini-line';
+      line.innerHTML = `
+        <img src="${p.img}" alt="${p.name}">
+        <div style="flex:1">
+          <div style="font-weight:700">${p.name}</div>
+          <div style="font-size:13px;color:#ccc">${p.metal} • ${p.karat}</div>
+          <div style="margin-top:6px;color:#ddd">${formatPrice(p.price)} EGP × ${qty}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:700">${formatPrice(p.price*qty)} EGP</div>
+          <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end">
+            <button class="btn qty" data-op="dec" data-id="${p.id}">-</button>
+            <button class="btn qty" data-op="inc" data-id="${p.id}">+</button>
+            <button class="btn" data-op="rm" data-id="${p.id}">Remove</button>
+          </div>
+        </div>
+      `;
+      cartItemsMini.appendChild(line);
+    }
+  }
+  // attach events
+  cartItemsMini.querySelectorAll('.qty').forEach(b=>{ b.addEventListener('click', ()=>{
+    const op = b.getAttribute('data-op'), id = b.getAttribute('data-id');
+    if(op==='inc') addToCart(id,1); else if(op==='dec') addToCart(id,-1);
+    renderCart();
+  })});
+  cartItemsMini.querySelectorAll('button[data-op="rm"]').forEach(b=>{ b.addEventListener('click', ()=>{ removeFromCart(b.getAttribute('data-id')); renderCart(); }); });
+
+  let totalVal=0; for(const id of Object.keys(state.cart)){ const p = PRODUCTS.find(x=>x.id===id); if(p) totalVal+=p.price*state.cart[id]; }
+  cartSubtotal.textContent = formatPrice(totalVal);
+  cartCountEl.textContent = Object.values(state.cart).reduce((a,b)=>a+b,0);
+}
+
+/* Open / close cart bar */
+function openCartBar(){ cartBar.style.display='block'; cartBar.setAttribute('aria-hidden','false'); renderCart(); window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'}); }
+function closeCartBar(){ cartBar.style.display='none'; cartBar.setAttribute('aria-hidden','true'); }
+
+/* UI wiring */
+/* Landing category clicks */
+document.querySelectorAll('[data-action="open-cat"]').forEach(el=>{
+  el.addEventListener('click', ()=> {
+    const c = el.getAttribute('data-cat');
+    openCategoryFromLanding(c);
+  });
+});
+
+/* category buttons (left) */
+document.querySelectorAll('.cat-btn').forEach(btn=> btn.addEventListener('click', ()=> openCategoryFromLanding(btn.getAttribute('data-cat')) ));
+function openCategoryFromLanding(cat){
+  state.filter = {metal:'', karat:'', search:''};
+  document.querySelectorAll('.karat-pill').forEach(x=>x.classList.remove('active'));
+  buildListingForCategory(cat);
+  setSortLabel();
+  document.getElementById('listing-recommended').style.display = 'block';
+  setTimeout(()=> window.scrollTo({top:120,behavior:'smooth'}),60);
+}
+
+/* material buttons */
+document.getElementById('gold-btn').addEventListener('click', ()=> {
+  state.filter.metal = (state.filter.metal === 'Gold') ? '' : 'Gold';
+  if(state.currentCategory) buildListingForCategory(state.currentCategory);
+  setSortLabel();
+});
+document.getElementById('silver-btn').addEventListener('click', ()=> {
+  state.filter.metal = (state.filter.metal === 'Silver') ? '' : 'Silver';
+  if(state.currentCategory) buildListingForCategory(state.currentCategory);
+  setSortLabel();
+});
+
+/* karat pills */
+document.querySelectorAll('.karat-pill').forEach(k=>{
+  k.addEventListener('click', ()=>{
+    const kar = k.getAttribute('data-karat') || '';
+    if(state.filter.karat === kar){ state.filter.karat = ''; k.classList.remove('active'); }
+    else { state.filter.karat = kar; document.querySelectorAll('.karat-pill').forEach(x=>x.classList.remove('active')); k.classList.add('active'); }
+    if(state.currentCategory) buildListingForCategory(state.currentCategory);
+    setSortLabel();
+  });
+});
+
+/* search */
+document.getElementById('search').addEventListener('input',(e)=>{
+  state.filter.search = e.target.value.trim();
+  if(state.currentCategory) buildListingForCategory(state.currentCategory);
+});
+
+/* left-rail sort opens centered modal */
+document.getElementById('rail-sort').addEventListener('click', ()=> sortModal.style.display = 'flex');
+document.getElementById('open-sort').addEventListener('click', ()=> sortModal.style.display = 'flex');
+document.getElementById('close-sort-modal').addEventListener('click', ()=> sortModal.style.display = 'none');
+
+/* apply sort/filter */
+document.getElementById('apply-sort').addEventListener('click', ()=>{
+  state.sort = sortSelect.value;
+  state.filter.metal = metalSelect.value || '';
+  state.filter.karat = karatSelect.value || '';
+  if(categorySelect.value) state.currentCategory = categorySelect.value;
+  if(state.currentCategory) buildListingForCategory(state.currentCategory);
+  updateActiveFiltersLabel();
+  setSortLabel();
+  sortModal.style.display='none';
+});
+
+/* header fav/cart wiring */
+document.getElementById('header-fav').addEventListener('click', ()=>{
+  if(state.favorites.size===0) { alert('No favorites yet — click the heart on any product to favorite it.'); return; }
+  const first = Array.from(state.favorites)[0];
+  const p = PRODUCTS.find(x=>x.id===first);
+  if(p){ buildListingForCategory(p.category); const idx = state.listingProducts.findIndex(x=>x.id===p.id); if(idx>=0) openModalByIndex(idx); }
+});
+document.getElementById('header-cart').addEventListener('click', ()=> openCartBar());
+document.getElementById('rail-cart').addEventListener('click', ()=> openCartBar());
+document.getElementById('rail-favs').addEventListener('click', ()=> document.getElementById('header-fav').click());
+
+/* cart bar controls */
+document.getElementById('close-cart-bar').addEventListener('click', ()=> closeCartBar());
+document.getElementById('checkout-bar').addEventListener('click', ()=>{
+  if(Object.keys(state.cart).length===0) { alert('Cart is empty'); return; }
+  alert('Checkout demo — in a real site you would proceed to payment.');
+  state.cart = {}; renderCart(); closeCartBar();
+});
+
+/* overlay close */
+overlay.addEventListener('click', (e)=> { if(e.target === overlay) closeModal(); });
+
+/* home fixed button */
+document.getElementById('home-fixed').addEventListener('click', goHome);
+function showHomeFixed(show){ homeFixed.style.display = show ? 'flex' : 'none'; }
+
+/* go home logic */
+function goHome(){
+  state.currentCategory=''; state.filter={metal:'',karat:'',search:''}; state.listingProducts=[];
+  document.getElementById('product-listing').style.display='none';
+  document.getElementById('category-landing').style.display='grid';
+  document.getElementById('listing-recommended').style.display='none';
+  document.querySelectorAll('.karat-pill').forEach(x=>x.classList.remove('active'));
+  updateActiveFiltersLabel(); setSortLabel(); showHomeFixed(false);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* set sort label */
+function setSortLabel(){
+  let parts=[];
+  if(state.filter.metal) parts.push(state.filter.metal);
+  if(state.filter.karat) parts.push(state.filter.karat);
+  if(state.currentCategory) parts.push(state.currentCategory);
+  if(state.sort==='price-asc') parts.push('Price ↑'); else if(state.sort==='price-desc') parts.push('Price ↓');
+  let label = parts.length ? parts.join(' • ') : (state.sort==='name' ? 'Name' : (state.sort==='price-asc'?'Price ↑':'Price ↓'));
+  document.getElementById('sort-label').textContent = 'Sort: ' + label;
+}
+setSortLabel();
+
+/* initial states */
+renderCart();
+updateHeaderFav();
+goHome();
+
+/* keyboard shortcuts */
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='Escape'){ closeModal(); closeCartBar(); sortModal.style.display='none'; }
+  if(e.key==='c') openCartBar();
+  if(e.key==='f') document.getElementById('header-fav').click();
+});
+
+/* Clear filters button (left) */
+document.getElementById('clear-filters').addEventListener('click', ()=>{
+  state.filter = {metal:'',karat:'',search:''};
+  document.getElementById('search').value='';
+  document.querySelectorAll('.karat-pill').forEach(x=>x.classList.remove('active'));
+  if(state.currentCategory) buildListingForCategory(state.currentCategory);
+  setSortLabel(); updateActiveFiltersLabel();
+});
+</script>
+</body>
+</html>
